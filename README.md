@@ -1,0 +1,1 @@
+DashSense is a program that analyzes your driving in real-time using OpenCV and Ultralytics. It can help both new drivers and those that just want to become a safer driver! It also gives a summary at the end of a session with time-stamps of when you made an error.
