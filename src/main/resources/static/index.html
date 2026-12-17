@@ -1,0 +1,390 @@
+<!-- HTML5 document type declaration -->
+<!doctype html>
+<!-- Root HTML element with English language -->
+<html lang="en">
+<!-- Head section for metadata and resources -->
+<head>
+  <!-- Character encoding set to UTF-8 -->
+  <meta charset="UTF-8" />
+  <!-- Viewport meta tag for responsive design -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Cache control to prevent browser caching -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <!-- Pragma header for cache control -->
+  <meta http-equiv="Pragma" content="no-cache" />
+  <!-- Expires header to prevent caching -->
+  <meta http-equiv="Expires" content="0" />
+  <!-- Page title -->
+  <title>DASHSENSE — Driving Behavior Intelligence</title>
+  <!-- Preconnect to Google Fonts for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- Preconnect to Google Fonts with CORS -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Link to Zen Dots font from Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&display=swap" rel="stylesheet" />
+  <!-- Link to main stylesheet with cache busting -->
+  <link rel="stylesheet" href="styles.css?v=158" />
+</head>
+<!-- Body section for page content -->
+<body>
+  <!-- Login view container -->
+  <div id="loginView" class="login-view">
+    <!-- Login form with autocomplete disabled -->
+    <form class="login-card" id="loginForm" autocomplete="off">
+      <!-- Brand section with logo and tagline -->
+      <div class="login-brand">
+        <!-- Application name with special font -->
+        <strong class="zen-word">DASHSENSE</strong>
+        <!-- Tagline text -->
+        <span class="login-tagline">Driving Behavior Intelligence</span>
+      </div>
+      <!-- Welcome heading -->
+      <h1 class="login-title">Welcome back</h1>
+      <!-- Subtitle text -->
+      <p class="login-subtitle">Sign in to access your dashboard</p>
+      <!-- Label for password input -->
+      <label class="login-label" for="passwordInput">Password</label>
+      <!-- Input wrapper with show/hide toggle -->
+      <div class="login-input-wrap">
+        <!-- Password input field -->
+        <input type="password" id="passwordInput" class="login-input" placeholder="Enter your password" required />
+        <!-- Toggle button to show/hide password -->
+        <button type="button" class="login-toggle" id="passwordToggle" aria-label="Show password" title="Show password">
+          <!-- Eye icon SVG -->
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <!-- Error message for failed login -->
+      <p class="login-error hidden" id="loginError">Incorrect password. Please try again.</p>
+      <!-- Submit button for login -->
+      <button type="submit" class="primary login-btn">Sign in</button>
+      <!-- Footer text -->
+      <p class="login-footer">Authorized personnel only</p>
+    </form>
+  </div>
+
+  <!-- Loading view container -->
+  <div id="loadingView" class="loading-view hidden" aria-live="polite">
+    <!-- Loading spinner animation -->
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <!-- Loading text -->
+    <p class="loading-text">Loading DASHSENSE</p>
+  </div>
+
+  <!-- Top navigation bar -->
+  <header class="topbar">
+    <!-- Inner container for topbar content -->
+    <div class="topbar-inner">
+      <!-- Brand/logo link -->
+      <a class="brand-mark" href="#" aria-label="DASHSENSE home">
+        <span class="brand-word">
+          <!-- Brand name with special font -->
+          <strong class="zen-word">DASHSENSE</strong>
+        </span>
+      </a>
+      <!-- Primary navigation -->
+      <nav class="topnav" aria-label="Primary">
+        <!-- Dashboard tab button -->
+        <button type="button" class="topnav-link tab-link active" data-tab="dashboard">Dashboard</button>
+        <!-- Analysis tab button -->
+        <button type="button" class="topnav-link tab-link" data-tab="analysis">Analysis</button>
+        <!-- Dashy chat tab button -->
+        <button type="button" class="topnav-link tab-link" data-tab="dashy">Dashy</button>
+        <!-- Support tab button -->
+        <button type="button" class="topnav-link tab-link" data-tab="support">Support</button>
+      </nav>
+      <!-- Search bar -->
+      <div class="search-bar" role="search">
+        <!-- Search icon SVG -->
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <!-- Search input field -->
+        <input type="search" id="headerSearch" class="search-input" placeholder="Search trips, reports…" aria-label="Search" />
+      </div>
+      <!-- Navigator link -->
+      <a class="topbar-launch" href="/map.html" aria-label="Launch navigator">Navigator</a>
+      <!-- Tagline text -->
+      <span class="topbar-tagline"><strong>driving</strong> reimagined</span>
+      <!-- User profile section -->
+      <div class="profile">
+        <!-- User avatar with initials -->
+        <div class="profile-avatar" aria-hidden="true">BP</div>
+        <!-- User metadata -->
+        <div class="profile-meta">
+          <!-- User name -->
+          <span class="profile-name">Ben Pitkoff</span>
+          <!-- User role -->
+          <span class="profile-role">Driver</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content area -->
+  <main class="shell">
+    <!-- Dashboard view panel -->
+    <div id="dashboardView" class="tab-panel">
+      <!-- Hero section -->
+      <section class="card glass dash-hero">
+        <div class="dash-hero-text">
+          <h2>Welcome back, Ben</h2>
+          <p class="dash-sub">Here's how your driving looks across your recent trips.</p>
+        </div>
+        <div class="overall-score" aria-label="Overall driving score">
+          <div class="dash-mascot" role="img" aria-label="Dashy, the DASHSENSE mascot">
+            <svg class="dashy-svg" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+              <g class="dashy-float">
+                <line class="dashy-antenna" x1="60" y1="30" x2="60" y2="14" />
+                <circle class="dashy-antenna-light" cx="60" cy="12" r="4" />
+                <rect class="dashy-cabin" x="38" y="28" width="44" height="22" rx="11" />
+                <rect class="dashy-body" x="22" y="46" width="76" height="36" rx="16" />
+                <g class="dashy-eyes">
+                  <circle class="dashy-eye" cx="47" cy="61" r="6.5" />
+                  <circle class="dashy-eye" cx="73" cy="61" r="6.5" />
+                  <circle class="dashy-pupil" cx="48" cy="62" r="2.6" />
+                  <circle class="dashy-pupil" cx="72" cy="62" r="2.6" />
+                  <circle class="dashy-pupil-shine" cx="49" cy="61" r="0.9" />
+                  <circle class="dashy-pupil-shine" cx="73" cy="61" r="0.9" />
+                </g>
+                <circle class="dashy-blush" cx="37" cy="68" r="4.5" />
+                <circle class="dashy-blush" cx="83" cy="68" r="4.5" />
+                <path class="dashy-smile" d="M53 71c3.5 3.5 10.5 3.5 14 0" />
+                <circle class="dashy-light" cx="30" cy="58" r="3" />
+                <circle class="dashy-light" cx="90" cy="58" r="3" />
+                <g class="dashy-wheel">
+                  <circle class="dashy-wheel-tire" cx="34" cy="82" r="10" />
+                  <circle class="dashy-wheel-hub" cx="34" cy="82" r="4" />
+                  <path class="dashy-wheel-spoke" d="M34 72v20M24 82h20" />
+                </g>
+                <g class="dashy-wheel">
+                  <circle class="dashy-wheel-tire" cx="86" cy="82" r="10" />
+                  <circle class="dashy-wheel-hub" cx="86" cy="82" r="4" />
+                  <path class="dashy-wheel-spoke" d="M86 72v20M76 82h20" />
+                </g>
+              </g>
+            </svg>
+            <span class="dash-mascot-name">Dashy</span>
+          </div>
+          <div class="overall-score-ring" id="overallScoreRing">
+            <div class="overall-score-center">
+              <span class="overall-score-value" id="statOverall">--</span>
+            </div>
+          </div>
+          <div class="overall-score-copy">
+            <span class="overall-score-label">Overall score</span>
+            <span id="overallScoreText">Not available yet</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Current weather card -->
+      <section class="card glass weather-card" id="weatherCard" aria-labelledby="weatherTitle">
+        <div class="weather-head">
+          <div>
+            <p class="eyebrow">Today's weather</p>
+            <h2 id="weatherTitle">Current conditions</h2>
+          </div>
+          <form class="weather-search" id="weatherSearch" role="search">
+            <label class="hidden" for="weatherLocation">Search a location</label>
+            <input id="weatherLocation" type="search" placeholder="Search city or location" autocomplete="off" />
+            <button type="submit">Search</button>
+            <button type="button" id="weatherUseLocation" title="Use my current location">Use my location</button>
+          </form>
+        </div>
+        <div class="weather-status" id="weatherStatus" role="status" aria-live="polite">Use your location or search for a city.</div>
+        <div class="weather-content hidden" id="weatherContent">
+          <div class="weather-main">
+            <div class="weather-icon" id="weatherIcon" aria-hidden="true">--</div>
+            <div>
+              <span class="weather-location" id="weatherLocationName">--</span>
+              <span class="weather-condition" id="weatherCondition">--</span>
+            </div>
+          </div>
+          <div class="weather-temperature">
+            <strong id="weatherTemperature">--°</strong>
+            <span id="weatherFeelsLike">Feels like --°</span>
+          </div>
+          <div class="weather-details">
+            <div><span>Humidity</span><strong id="weatherHumidity">--%</strong></div>
+            <div><span>Wind</span><strong id="weatherWind">-- mph</strong></div>
+            <div><span>Precipitation</span><strong id="weatherPrecipitation">-- in</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <p class="dash-empty" id="dashEmpty">No trips yet — analyze a video in the Navigator and your results will show up here.</p>
+
+      <!-- Dashboard summary -->
+      <div class="dash-stats" id="dashStats">
+        <div class="stat-card">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">Trips analyzed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statSafe">0</span>
+          <span class="stat-label">Safe trips</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statCaution">0</span>
+          <span class="stat-label">Caution trips</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statRisky">0</span>
+          <span class="stat-label">Risky trips</span>
+        </div>
+      </div>
+
+      <!-- Category breakdown section -->
+      <section class="card glass" id="dashCatsSection">
+        <!-- Section header -->
+        <div class="result-head">
+          <div>
+            <!-- Eyebrow label -->
+            <p class="eyebrow">Category breakdown</p>
+            <!-- Section heading -->
+            <h2>Average scores by category</h2>
+          </div>
+        </div>
+        <div class="dashboard-findings" id="dashCategoryList"></div>
+      </section>
+
+      <!-- Recent trips section -->
+      <section class="card glass" id="dashTripsSection">
+        <!-- Section header -->
+        <div class="result-head">
+          <div>
+            <!-- Eyebrow label -->
+            <p class="eyebrow">Recent trips</p>
+            <!-- Section heading -->
+            <h2>Latest analyses</h2>
+          </div>
+        </div>
+        <!-- Trip list container -->
+        <div class="trip-list" id="dashTripList"></div>
+      </section>
+    </div>
+
+    <!-- Dashy chat view panel -->
+    <div id="dashyView" class="tab-panel hidden">
+      <!-- Chat interface section -->
+      <section class="card glass dashy-chat" aria-labelledby="dashyChatTitle">
+        <!-- Chat header -->
+        <div class="dashy-chat-head">
+          <!-- Chat avatar -->
+          <div class="dashy-chat-avatar" id="dashyChatAvatar" aria-hidden="true"></div>
+          <!-- Header text -->
+          <div class="dashy-chat-head-text">
+            <!-- Chat title -->
+            <h2 id="dashyChatTitle">Chat with Dashy</h2>
+            <!-- Online status -->
+            <span class="dashy-chat-status" id="dashyChatStatus">Mascot · online</span>
+          </div>
+        </div>
+        <!-- Messages container -->
+        <div class="dashy-chat-messages" id="dashyChatMessages" aria-live="polite"></div>
+        <!-- Chat input form -->
+        <form class="dashy-chat-form" id="dashyChatForm">
+          <!-- Text input -->
+          <input type="text" id="dashyChatInput" class="dashy-chat-input" placeholder="Ask Dashy anything…" autocomplete="off" maxlength="1000" />
+          <!-- Send button -->
+          <button type="submit" class="dashy-chat-send" id="dashyChatSend" aria-label="Send message">Send</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Analysis view panel -->
+    <div id="analysisView" class="tab-panel hidden">
+      <section class="card glass analysis-page">
+        <div class="result-head">
+          <div>
+            <p class="eyebrow">Your driving insights</p>
+            <h2>Trip analysis</h2>
+            <p class="analysis-intro">Review each drive, watch its recording, and explore the behavior breakdown.</p>
+          </div>
+          <span class="analysis-count" id="analysisCount">0 trips</span>
+        </div>
+        <p class="dash-empty" id="analysisEmpty">No recordings yet — head to the Navigator to record and analyze your first drive.</p>
+        <div id="analysisList" class="trip-list"></div>
+      </section>
+    </div>
+
+    <!-- Support view panel -->
+    <div id="supportView" class="tab-panel hidden">
+      <!-- FAQ section -->
+      <section class="card glass">
+        <!-- Section header -->
+        <div class="result-head">
+          <div>
+            <!-- Eyebrow label -->
+            <p class="eyebrow">Help center</p>
+            <!-- Section heading -->
+            <h2>Frequently asked questions</h2>
+          </div>
+        </div>
+        <!-- FAQ list with collapsible items -->
+        <div class="faq-list">
+          <!-- How to record FAQ -->
+          <details class="faq-item">
+            <summary>How do I analyze my driving?</summary>
+            <p>Go to the Navigator, enable Object Detection, and click "Record for Analysis" to record a clip. The video will be automatically analyzed and results will appear on the Dashboard.</p>
+          </details>
+          <!-- Clip length FAQ -->
+          <details class="faq-item">
+            <summary>How long should I record?</summary>
+            <p>30 seconds to 2 minutes is ideal. Shorter clips analyze faster; longer clips give a fuller picture of your driving habits.</p>
+          </details>
+          <!-- Phone mounting FAQ -->
+          <details class="faq-item">
+            <summary>Where should I mount my phone?</summary>
+            <p>Center it on the windshield or dashboard, facing forward, with an unobstructed view of the road ahead. Avoid mounting too low or behind obstructions.</p>
+          </details>
+          <!-- Cannot assess FAQ -->
+          <details class="faq-item">
+            <summary>Why did a category show "Cannot Assess"?</summary>
+            <p>That category wasn't visible enough in the footage — for example, no turns in the clip means turning can't be evaluated. Record a more varied drive and try again.</p>
+          </details>
+          <!-- Video storage FAQ -->
+          <details class="faq-item">
+            <summary>Is my video stored anywhere?</summary>
+            <p>Your recording is sent to Gemini for analysis and saved in this browser so you can play it back from the Analysis page. Clear this browser's site data to remove saved recordings.</p>
+          </details>
+          <!-- Failed analysis FAQ -->
+          <details class="faq-item">
+            <summary>The analysis failed or timed out. What now?</summary>
+            <p>Try recording a shorter clip, check your connection, and ensure Object Detection is running properly. The status indicator shows real-time progress.</p>
+          </details>
+          <!-- Contact support FAQ -->
+          <details class="faq-item">
+            <summary>Still need help?</summary>
+            <p>Reach out to the DASHSENSE team and include your recording time, roughly when you ran the analysis, and any error message you saw.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Page footer -->
+  <footer class="footer">&copy; 2026 DASHSENSE</footer>
+
+  <dialog class="analysis-lightbox" id="analysisLightbox" aria-labelledby="analysisLightboxBrand">
+    <div class="analysis-lightbox-toolbar">
+      <strong class="zen-word analysis-lightbox-brand" id="analysisLightboxBrand">DASHSENSE</strong>
+      <button type="button" class="analysis-lightbox-close" id="analysisLightboxClose" aria-label="Close trip analysis">Close</button>
+    </div>
+    <div id="analysisLightboxContent"></div>
+  </dialog>
+
+  <!-- Toast notification container -->
+  <div class="toast hidden" id="toast" role="status"></div>
+  <!-- Login script with cache busting -->
+  <script src="recording-store.js?v=2"></script>
+  <script src="login.js?v=10"></script>
+  <script src="analysis.js?v=12"></script>
+  <!-- App script with cache busting -->
+  <script src="app.js?v=42"></script>
+  <!-- Dashy chat script with cache busting -->
+  <script src="dashy.js?v=5"></script>
+</body>
+</html>
