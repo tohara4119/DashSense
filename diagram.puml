@@ -1,0 +1,198 @@
+@startuml DashSense Architecture
+
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+
+' Main Application
+class DashsenseApplication {
+    +main(String[] args)
+}
+
+' Configuration
+class WebConfig {
+    +addResourceHandlers(ResourceHandlerRegistry)
+}
+
+' Controllers
+class DashyChatController {
+    -DashyChatService dashyChatService
+    +DashyChatController(DashyChatService)
+    +chat(Map<String, Object>): ResponseEntity<?>
+    -badRequest(String): ResponseEntity<Map<String, String>>
+}
+
+class LaneDetectionController {
+    -LaneDetectionService laneDetectionService
+    +LaneDetectionController(LaneDetectionService)
+    +detect(MultipartFile): ResponseEntity<?>
+    +reset(): ResponseEntity<Void>
+}
+
+class UltralyticsController {
+    -UltralyticsService ultralyticsService
+    +UltralyticsController(UltralyticsService)
+    +detect(MultipartFile): ResponseEntity<?>
+}
+
+class VideoAnalysisController {
+    -VideoAnalysisService videoAnalysisService
+    +VideoAnalysisController(VideoAnalysisService)
+    +analyze(MultipartFile): ResponseEntity<?>
+    -badRequest(String): ResponseEntity<Map<String, String>>
+}
+
+' Services
+class DashyChatService {
+    -Client client
+    -String model
+    +DashyChatService(String)
+    +chat(String, Object): String
+    -generateContentWithRetry(String): GenerateContentResponse
+    -isRetryable(RuntimeException): boolean
+    -buildPrompt(String, Object): String
+    -appendHistory(StringBuilder, Object): void
+}
+
+class LaneDetectionService {
+    -Lane left
+    -Lane right
+    -String state
+    -String side
+    -double gapLeft
+    -double gapRight
+    +detect(byte[]): Map<String, Object>
+    +reset(): void
+    -updateDeparture(int): void
+    -rank(String): int
+    -normalize(Point[], int, int): List<Map<String, Double>>
+    -peak(int[], int, int): int
+    -slideWindows(byte[], int, int, int, int[], int[]): int
+    -polyfit(int[], int[], int, int): double[]
+    -solve3(double[][], double[]): double[]
+    -evalX(double[], double): double
+    -plausible(double[], double[], int): boolean
+    -update(Lane, double[], int): void
+    -curve(double[], int): Point[]
+    -project(Point[], Mat): Point[]
+}
+
+class UltralyticsService {
+    -String apiKey
+    -String endpoint
+    -String conf
+    -String iou
+    -String imgsz
+    -CloseableHttpClient httpClient
+    -PoolingHttpClientConnectionManager connectionManager
+    +UltralyticsService(String, String, String, String, String, String, String)
+    +detect(byte[]): List<Detection>
+    -resolveEndpoint(String, String, String): String
+    -predict(CloseableHttpClient, String, String, byte[], String, String, String): String
+    -parseDetections(String): List<Detection>
+    +destroy(): void
+}
+
+class VideoAnalysisService {
+    -Client client
+    -String model
+    -ThreadPoolExecutor fileCleanupExecutor
+    +VideoAnalysisService(String)
+    +analyze(byte[], String, String): String
+    -generateContentWithRetry(Content, GenerateContentConfig): GenerateContentResponse
+    -isRetryableGenerationError(RuntimeException): boolean
+    -stopFileCleanupExecutor(): void
+    -scheduleFileCleanup(File): void
+    -uploadVideoFile(byte[], String, String): File
+    -waitForFileActive(File): File
+    -getExtension(String): String
+    -getVideoMimeType(String, String): String
+}
+
+' Data Classes
+class Detection {
+    +String name
+    +double confidence
+    +double x1
+    +double y1
+    +double x2
+    +double y2
+}
+
+class Lane {
+    -double[] coefficients
+    -int missed
+    +valid(): boolean
+    +reset(): void
+}
+
+' Standalone CLI Tool
+class GeminiChat {
+    +main(String[])
+    -analyzeVideo(Client, String): GenerateContentResponse
+    -getVideoExtension(String): String
+    -listModels(Client): void
+}
+
+' External Dependencies
+class "Google Gemini Client" as GeminiClient <<external>>
+class "OpenCV" as OpenCV <<external>>
+class "Ultralytics API" as UltralyticsAPI <<external>>
+
+' Relationships
+DashsenseApplication ..> WebConfig
+
+DashyChatController --> DashyChatService
+LaneDetectionController --> LaneDetectionService
+UltralyticsController --> UltralyticsService
+VideoAnalysisController --> VideoAnalysisService
+
+DashyChatService --> GeminiClient
+VideoAnalysisService --> GeminiClient
+GeminiChat --> GeminiClient
+
+LaneDetectionService --> OpenCV
+UltralyticsService --> UltralyticsAPI
+
+UltralyticsService *-- Detection
+LaneDetectionService *-- Lane
+
+' Stereotypes
+DashyChatController <<RestController>>
+LaneDetectionController <<RestController>>
+UltralyticsController <<RestController>>
+VideoAnalysisController <<RestController>>
+
+DashyChatService <<Service>>
+LaneDetectionService <<Service>>
+UltralyticsService <<Service>>
+VideoAnalysisService <<Service>>
+
+WebConfig <<Configuration>>
+
+note right of DashsenseApplication
+  Spring Boot Application Entry Point
+  DashSense - Driving Behavior Analysis
+end note
+
+note bottom of DashyChatService
+  Chat with Dashy mascot
+  Uses Google Gemini AI
+end note
+
+note bottom of LaneDetectionService
+  Lane detection using OpenCV
+  Monitors lane departure
+end note
+
+note bottom of UltralyticsService
+  Object detection using
+  Ultralytics YOLO models
+end note
+
+note bottom of VideoAnalysisService
+  Video analysis for
+  driving behavior
+  Uses Google Gemini AI
+end note
+
+@enduml

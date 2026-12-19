@@ -1,18 +1,24 @@
-// Package declaration for the application
 package com.example;
 
-// Import Spring Boot's SpringApplication class for bootstrapping the application
 import org.springframework.boot.SpringApplication;
-// Import SpringBootApplication annotation for auto-configuration
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-// Mark this class as the main Spring Boot application configuration
+/**
+ * Main application class for the DashSense Spring Boot application.
+ * <p>
+ * This class serves as the entry point for the application and configures
+ * Spring Boot's auto-configuration capabilities.
+ * </p>
+ */
 @SpringBootApplication
-// Main application class
 public class DashsenseApplication {
-    // Entry point for the Java application
+
+    /**
+     * Main entry point for the DashSense application.
+     *
+     * @param args command line arguments passed to the application
+     */
     public static void main(String[] args) {
-        // Bootstrap the Spring Boot application with the given configuration class and arguments
         SpringApplication.run(DashsenseApplication.class, args);
     }
 }

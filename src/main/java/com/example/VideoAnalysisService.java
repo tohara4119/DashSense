@@ -1,35 +1,22 @@
-// Package declaration for the application
 package com.example;
 
-// Import Google AI Client for API interactions
 import com.google.genai.Client;
 import com.google.genai.errors.ApiException;
 import com.google.genai.errors.GenAiIOException;
-// Import Content class for message content
 import com.google.genai.types.Content;
-// Import File class for file uploads
 import com.google.genai.types.File;
-// Import FileState for tracking file processing status
 import com.google.genai.types.FileState;
-// Import GenerateContentResponse for API response handling
 import com.google.genai.types.GenerateContentResponse;
 import com.google.genai.types.GenerateContentConfig;
-// Import HttpOptions for configuring HTTP requests
 import com.google.genai.types.HttpOptions;
 import com.google.genai.types.HttpRetryOptions;
-// Import Part class for message parts
 import com.google.genai.types.Part;
-// Import UploadFileConfig for file upload configuration
 import com.google.genai.types.UploadFileConfig;
-// Import Value annotation for property injection
 import org.springframework.beans.factory.annotation.Value;
-// Import Service annotation for Spring service components
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PreDestroy;
-// Import Locale for string case conversion
 import java.util.Locale;
-// Import Set for collection of supported extensions
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -38,9 +25,15 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
-// Mark this class as a Spring service
+/**
+ * Service for analyzing videos using Google Gemini AI.
+ * <p>
+ * This service provides driving behavior analysis for video files using the Gemini AI model.
+ * It supports both inline video uploads (for small files) and file upload API (for larger files).
+ * The analysis includes an overall driving score and category-specific assessments.
+ * </p>
+ */
 @Service
-// Service for analyzing videos using Google Gemini AI
 public class VideoAnalysisService {
     private static final Logger LOGGER = Logger.getLogger(VideoAnalysisService.class.getName());
     private static final int MAX_GENERATION_ATTEMPTS = 2;
@@ -66,7 +59,11 @@ public class VideoAnalysisService {
         }
     );
 
-    // Constructor with model name injection
+    /**
+     * Constructs a new VideoAnalysisService with the specified model configuration.
+     *
+     * @param model the Gemini model name to use (defaults to gemini-3.5-flash-lite)
+     */
     public VideoAnalysisService(@Value("${gemini.model:gemini-3.5-flash-lite}") String model) {
         // Set the model name from configuration or default
         this.model = model;
@@ -92,7 +89,16 @@ public class VideoAnalysisService {
         }
     }
 
-    // Main method to analyze a video file
+    /**
+     * Analyzes a video file for driving behavior.
+     *
+     * @param videoBytes the byte array containing the video data
+     * @param filename the name of the video file
+     * @param contentType the MIME type of the video
+     * @return the analysis result as a formatted string
+     * @throws IllegalStateException if the API key is not configured
+     * @throws IllegalArgumentException if the video is empty or unsupported
+     */
     public String analyze(byte[] videoBytes, String filename, String contentType) {
         // Check if client was initialized (API key present)
         if (client == null) {
@@ -184,6 +190,13 @@ public class VideoAnalysisService {
         }
     }
 
+    /**
+     * Generates content with retry logic for transient failures.
+     *
+     * @param content the content to send to the Gemini API
+     * @param config the generation configuration
+     * @return the generated content response
+     */
     private GenerateContentResponse generateContentWithRetry(Content content, GenerateContentConfig config) {
         int attempt = 1;
         while (true) {
@@ -208,6 +221,12 @@ public class VideoAnalysisService {
         }
     }
 
+    /**
+     * Determines if an exception is retryable.
+     *
+     * @param exception the exception to check
+     * @return true if the exception is retryable, false otherwise
+     */
     private boolean isRetryableGenerationError(RuntimeException exception) {
         if (exception instanceof GenAiIOException) {
             return true;
@@ -219,6 +238,9 @@ public class VideoAnalysisService {
         return false;
     }
 
+    /**
+     * Stops the file cleanup executor when the bean is destroyed.
+     */
     @PreDestroy
     private void stopFileCleanupExecutor() {
         fileCleanupExecutor.shutdown();
@@ -232,6 +254,11 @@ public class VideoAnalysisService {
         }
     }
 
+    /**
+     * Schedules asynchronous cleanup of an uploaded file.
+     *
+     * @param uploadedFile the file to clean up
+     */
     private void scheduleFileCleanup(File uploadedFile) {
         if (uploadedFile == null) {
             return;
@@ -252,7 +279,14 @@ public class VideoAnalysisService {
         });
     }
 
-    // Upload video file to Gemini API
+    /**
+     * Uploads a video file to the Gemini API.
+     *
+     * @param videoBytes the video data to upload
+     * @param filename the display name for the file
+     * @param mimeType the MIME type of the video
+     * @return the uploaded file metadata
+     */
     private File uploadVideoFile(byte[] videoBytes, String filename, String mimeType) {
         // Configure upload with MIME type and display name
         UploadFileConfig uploadConfig = UploadFileConfig.builder()
@@ -263,7 +297,13 @@ public class VideoAnalysisService {
         return client.files.upload(videoBytes, uploadConfig);
     }
 
-    // Poll until uploaded file becomes active
+    /**
+     * Polls until an uploaded file becomes active (ready for analysis).
+     *
+     * @param file the uploaded file metadata
+     * @return the active file metadata
+     * @throws IllegalStateException if the file processing fails or times out
+     */
     private File waitForFileActive(File file) {
         // Get file name from upload response
         String name = file.name()
@@ -305,7 +345,12 @@ public class VideoAnalysisService {
         throw new IllegalStateException("Timed out waiting for Gemini to process the video file.");
     }
 
-    // Extract file extension from filename
+    /**
+     * Extracts the file extension from a filename.
+     *
+     * @param filename the filename to extract from
+     * @return the file extension in lowercase, or empty string if not found
+     */
     private String getExtension(String filename) {
         // Return empty string if filename is null
         if (filename == null) {
@@ -321,7 +366,13 @@ public class VideoAnalysisService {
         return filename.substring(dotIndex + 1).toLowerCase(Locale.ROOT);
     }
 
-    // Determine MIME type from extension or content type header
+    /**
+     * Determines the MIME type for a video based on extension or content type.
+     *
+     * @param extension the file extension
+     * @param contentType the provided content type header
+     * @return the appropriate MIME type string
+     */
     private String getVideoMimeType(String extension, String contentType) {
         // Use provided content type if valid
         if (contentType != null) {

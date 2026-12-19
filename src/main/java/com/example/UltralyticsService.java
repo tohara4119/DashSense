@@ -1,49 +1,35 @@
-// Package declaration for the application
 package com.example;
 
-// Import JsonNode for JSON tree navigation
 import com.fasterxml.jackson.databind.JsonNode;
-// Import ObjectMapper for JSON parsing
 import com.fasterxml.jackson.databind.ObjectMapper;
-// Import HttpPost for HTTP POST requests
 import org.apache.hc.client5.http.classic.methods.HttpPost;
-// Import RequestConfig for HTTP client configuration
 import org.apache.hc.client5.http.config.RequestConfig;
-// Import MultipartEntityBuilder for multipart form data
 import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
-// Import CloseableHttpClient for HTTP client
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-// Import CloseableHttpResponse for HTTP response
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
-// Import HttpClients for HTTP client builder
 import org.apache.hc.client5.http.impl.classic.HttpClients;
-// Import PoolingHttpClientConnectionManager for connection pooling
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
-// Import PoolingHttpClientConnectionManagerBuilder for connection manager builder
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
-// Import ContentType for MIME type constants
 import org.apache.hc.core5.http.ContentType;
-// Import EntityUtils for response entity handling
 import org.apache.hc.core5.http.io.entity.EntityUtils;
-// Import Timeout for timeout configuration
 import org.apache.hc.core5.util.Timeout;
-// Import Value annotation for property injection
 import org.springframework.beans.factory.annotation.Value;
-// Import DisposableBean for cleanup on shutdown
 import org.springframework.beans.factory.DisposableBean;
-// Import Service annotation for Spring service components
 import org.springframework.stereotype.Service;
 
-// Import StandardCharsets for character encoding
 import java.nio.charset.StandardCharsets;
-// Import ArrayList for dynamic list
 import java.util.ArrayList;
-// Import List for collection interface
 import java.util.List;
 
-// Mark this class as a Spring service
+/**
+ * Service for object detection using the Ultralytics platform API.
+ * <p>
+ * This service provides integration with Ultralytics for detecting objects in images
+ * using YOLO models. It supports both model references and deployment endpoints,
+ * with configurable confidence and IoU thresholds.
+ * </p>
+ */
 @Service
-// Service for object detection using Ultralytics API
 public class UltralyticsService implements DisposableBean {
     // JSON object mapper for parsing responses
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -63,7 +49,17 @@ public class UltralyticsService implements DisposableBean {
     // Connection manager for HTTP client pooling
     private final PoolingHttpClientConnectionManager connectionManager;
 
-    // Constructor with configuration property injection
+    /**
+     * Constructs a new UltralyticsService with the specified configuration.
+     *
+     * @param apiKey the Ultralytics API key (can be null to use environment variable)
+     * @param model the model reference in owner/project/model format
+     * @param deployment the deployment reference in owner/deployment format
+     * @param deploymentUrl the direct deployment URL
+     * @param conf the confidence threshold (default 0.25)
+     * @param iou the IoU threshold (default 0.5)
+     * @param imgsz the image size parameter
+     */
     public UltralyticsService(
             @Value("${ultralytics.api-key:#{null}}") String apiKey,
             @Value("${ultralytics.model:#{null}}") String model,
@@ -103,7 +99,16 @@ public class UltralyticsService implements DisposableBean {
                 .build();
     }
 
-    // Resolve the Ultralytics API endpoint from configuration options
+    /**
+     * Resolves the Ultralytics API endpoint from configuration options.
+     *
+     * @param deploymentUrl the direct deployment URL
+     * @param deployment the deployment reference in owner/deployment format
+     * @param model the model reference in owner/project/model format
+     * @return the resolved API endpoint URL
+     * @throws IllegalArgumentException if the format is invalid
+     * @throws IllegalStateException if no endpoint configuration is found
+     */
     private String resolveEndpoint(String deploymentUrl, String deployment, String model) {
         // Use deployment URL if provided directly
         if (deploymentUrl != null && !deploymentUrl.isBlank()) {
@@ -142,7 +147,13 @@ public class UltralyticsService implements DisposableBean {
         throw new IllegalStateException("No Ultralytics endpoint configured. Set ULTRALYTICS_API_KEY and ULTRALYTICS_MODEL environment variables.");
     }
 
-    // Detect objects in an image using Ultralytics API
+    /**
+     * Detects objects in an image using the Ultralytics API.
+     *
+     * @param imageBytes the byte array containing the image data
+     * @return a list of detection results
+     * @throws Exception if the API request fails or the response cannot be parsed
+     */
     public List<Detection> detect(byte[] imageBytes) throws Exception {
         // Validate API key is set
         if (apiKey == null || apiKey.isBlank()) {
@@ -155,7 +166,19 @@ public class UltralyticsService implements DisposableBean {
         return parseDetections(responseBody);
     }
 
-    // Send prediction request to Ultralytics API
+    /**
+     * Sends a prediction request to the Ultralytics API.
+     *
+     * @param httpClient the HTTP client to use
+     * @param endpoint the API endpoint URL
+     * @param apiKey the API key for authentication
+     * @param imageBytes the image data to analyze
+     * @param conf the confidence threshold
+     * @param iou the IoU threshold
+     * @param imgsz the image size parameter
+     * @return the API response body
+     * @throws Exception if the request fails
+     */
     private String predict(CloseableHttpClient httpClient, String endpoint, String apiKey,
                           byte[] imageBytes, String conf, String iou, String imgsz) throws Exception {
         // Create HTTP POST request
@@ -200,7 +223,13 @@ public class UltralyticsService implements DisposableBean {
         }
     }
 
-    // Parse detection results from JSON response
+    /**
+     * Parses detection results from the JSON response.
+     *
+     * @param responseBody the JSON response body
+     * @return a list of detection objects
+     * @throws RuntimeException if the response cannot be parsed
+     */
     private List<Detection> parseDetections(String responseBody) {
         // Create list for detections
         List<Detection> detections = new ArrayList<>();
@@ -254,7 +283,12 @@ public class UltralyticsService implements DisposableBean {
         return detections;
     }
 
-    // Cleanup method called on bean destruction
+    /**
+     * Cleanup method called when the bean is destroyed.
+     * Closes the HTTP client and connection manager.
+     *
+     * @throws Exception if cleanup fails
+     */
     @Override
     public void destroy() throws Exception {
         // Close connection manager
@@ -267,16 +301,21 @@ public class UltralyticsService implements DisposableBean {
         }
     }
 
-    // Data class for detection results
+    /**
+     * Data class representing a detected object.
+     */
     public static class Detection {
-        // Detected object name
+        /** The detected object name */
         public String name;
-        // Confidence score (0-1)
+        /** The confidence score (0-1) */
         public double confidence;
-        // Bounding box coordinates
+        /** The bounding box x1 coordinate */
         public double x1;
+        /** The bounding box y1 coordinate */
         public double y1;
+        /** The bounding box x2 coordinate */
         public double x2;
+        /** The bounding box y2 coordinate */
         public double y2;
     }
 }

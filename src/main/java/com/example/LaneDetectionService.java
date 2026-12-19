@@ -18,6 +18,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Service for detecting lane markings and monitoring lane departure.
+ * <p>
+ * This service uses OpenCV for image processing to identify lane markings
+ * in camera frames. It applies perspective transformation, color filtering,
+ * and polynomial curve fitting to detect left and right lane boundaries.
+ * The service tracks lane state over time and detects when the vehicle is
+ * departing from its lane.
+ * </p>
+ */
 @Service
 public class LaneDetectionService {
     private static final int PROC_WIDTH = 640;
@@ -59,6 +69,14 @@ public class LaneDetectionService {
     private double gapLeft = Double.NaN;
     private double gapRight = Double.NaN;
 
+    /**
+     * Detects lanes in a camera frame image.
+     *
+     * @param imageBytes the byte array containing the image data
+     * @return a map containing lane detection results including left/right lane points,
+     *         state (OK/WARNING/DEPARTING), side, and gap measurements
+     * @throws IllegalArgumentException if the image is empty or cannot be decoded
+     */
     public synchronized Map<String, Object> detect(byte[] imageBytes) {
         if (imageBytes == null || imageBytes.length == 0) {
             throw new IllegalArgumentException("Image frame is empty.");
@@ -196,6 +214,9 @@ public class LaneDetectionService {
         }
     }
 
+    /**
+     * Resets the lane detection state, clearing all tracked lane information.
+     */
     public synchronized void reset() {
         left.reset();
         right.reset();
@@ -207,6 +228,11 @@ public class LaneDetectionService {
         exitFrames = 0;
     }
 
+    /**
+     * Updates the lane departure state based on current lane positions.
+     *
+     * @param width the width of the image in pixels
+     */
     private void updateDeparture(int width) {
         if (!left.valid() || !right.valid()) {
             gapLeft = Double.NaN;
@@ -249,6 +275,12 @@ public class LaneDetectionService {
         }
     }
 
+    /**
+     * Returns a numeric rank for a lane departure state.
+     *
+     * @param value the state string (OK, WARNING, or DEPARTING)
+     * @return the numeric rank (0 for OK, 1 for WARNING, 2 for DEPARTING)
+     */
     private static int rank(String value) {
         return switch (value) {
             case "WARNING" -> 1;
@@ -257,6 +289,14 @@ public class LaneDetectionService {
         };
     }
 
+    /**
+     * Normalizes point coordinates to relative values (0-1 range).
+     *
+     * @param points the array of points to normalize
+     * @param width the image width
+     * @param height the image height
+     * @return a list of maps containing normalized x and y coordinates
+     */
     private static List<Map<String, Double>> normalize(Point[] points, int width, int height) {
         List<Map<String, Double>> result = new ArrayList<>();
         if (points == null) return result;
@@ -266,6 +306,14 @@ public class LaneDetectionService {
         return result;
     }
 
+    /**
+     * Finds the peak value in a histogram within a specified range.
+     *
+     * @param histogram the histogram array
+     * @param low the lower bound index
+     * @param high the upper bound index
+     * @return the index of the peak value, or -1 if no peak found
+     */
     private static int peak(int[] histogram, int low, int high) {
         long best = 0;
         int bestX = -1;
@@ -282,6 +330,17 @@ public class LaneDetectionService {
         return bestX;
     }
 
+    /**
+     * Uses a sliding window algorithm to collect lane pixel coordinates.
+     *
+     * @param pixels the pixel data array
+     * @param width the image width
+     * @param height the image height
+     * @param startX the starting x position for the search
+     * @param xs array to store x coordinates
+     * @param ys array to store y coordinates
+     * @return the number of pixels found
+     */
     private static int slideWindows(byte[] pixels, int width, int height, int startX, int[] xs, int[] ys) {
         int windowHeight = Math.max(1, height / N_WINDOWS);
         int current = startX, count = 0;
@@ -309,6 +368,15 @@ public class LaneDetectionService {
         return count;
     }
 
+    /**
+     * Performs polynomial fitting on lane pixel coordinates.
+     *
+     * @param xs array of x coordinates
+     * @param ys array of y coordinates
+     * @param count the number of points
+     * @param height the image height for normalization
+     * @return the polynomial coefficients [a, b, c] for ax² + bx + c
+     */
     private static double[] polyfit(int[] xs, int[] ys, int count, int height) {
         double s0 = count, s1 = 0, s2 = 0, s3 = 0, s4 = 0, t0 = 0, t1 = 0, t2 = 0;
         for (int i = 0; i < count; i++) {
@@ -325,6 +393,13 @@ public class LaneDetectionService {
             new double[]{t2, t1, t0});
     }
 
+    /**
+     * Solves a 3x3 linear system using Gaussian elimination.
+     *
+     * @param matrix the 3x3 coefficient matrix
+     * @param vector the right-hand side vector
+     * @return the solution vector, or null if the matrix is singular
+     */
     private static double[] solve3(double[][] matrix, double[] vector) {
         for (int col = 0; col < 3; col++) {
             int pivot = col;
@@ -355,10 +430,25 @@ public class LaneDetectionService {
         return solution;
     }
 
+    /**
+     * Evaluates the polynomial at a given t value.
+     *
+     * @param coefficients the polynomial coefficients [a, b, c]
+     * @param t the normalized y position (0 at top, 1 at bottom)
+     * @return the x coordinate at the given t
+     */
     private static double evalX(double[] coefficients, double t) {
         return coefficients[0] * t * t + coefficients[1] * t + coefficients[2];
     }
 
+    /**
+     * Checks if two lane fits are geometrically plausible.
+     *
+     * @param left the left lane polynomial coefficients
+     * @param right the right lane polynomial coefficients
+     * @param width the image width
+     * @return true if the lanes are plausible, false otherwise
+     */
     private static boolean plausible(double[] left, double[] right, int width) {
         double bottomWidth = evalX(right, 1) - evalX(left, 1);
         double topWidth = evalX(right, 0) - evalX(left, 0);
@@ -368,6 +458,13 @@ public class LaneDetectionService {
         return ratio > 0.6 && ratio < 1.6;
     }
 
+    /**
+     * Updates a lane with new fit data using exponential smoothing.
+     *
+     * @param lane the lane object to update
+     * @param fit the new polynomial fit
+     * @param width the image width
+     */
     private static void update(Lane lane, double[] fit, int width) {
         if (fit != null && lane.valid()
                 && Math.abs(evalX(fit, 1) - evalX(lane.coefficients, 1)) > MAX_JUMP * width) {
@@ -387,6 +484,13 @@ public class LaneDetectionService {
         }
     }
 
+    /**
+     * Generates points along a polynomial curve.
+     *
+     * @param coefficients the polynomial coefficients
+     * @param height the image height
+     * @return an array of points along the curve
+     */
     private static Point[] curve(double[] coefficients, int height) {
         Point[] points = new Point[CURVE_POINTS];
         for (int i = 0; i < CURVE_POINTS; i++) {
@@ -396,6 +500,13 @@ public class LaneDetectionService {
         return points;
     }
 
+    /**
+     * Projects points from bird's-eye view back to original perspective.
+     *
+     * @param points the points in bird's-eye view
+     * @param inverseTransform the inverse perspective transformation matrix
+     * @return the projected points in original perspective
+     */
     private static Point[] project(Point[] points, Mat inverseTransform) {
         MatOfPoint2f input = new MatOfPoint2f(points);
         MatOfPoint2f output = new MatOfPoint2f();
@@ -408,14 +519,25 @@ public class LaneDetectionService {
         }
     }
 
+    /**
+     * Inner class representing a detected lane.
+     */
     private static final class Lane {
         private double[] coefficients;
         private int missed;
 
+        /**
+         * Checks if this lane has valid coefficients.
+         *
+         * @return true if the lane is valid, false otherwise
+         */
         private boolean valid() {
             return coefficients != null;
         }
 
+        /**
+         * Resets the lane to an invalid state.
+         */
         private void reset() {
             coefficients = null;
             missed = 0;
